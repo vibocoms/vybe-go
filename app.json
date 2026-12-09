@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Vybe Go",
+    "slug": "vybe-go",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "extra": {
+      "supabaseUrl": "https://qxtivrsmeajucjiiwmem.supabase.co",
+      "supabasePublishableKey": "sb_publishable_HBkw4MUT7aGeSW0fRB3nWA_6PQtZ44m"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.vybe.go.app"
+    },
+    "android": {
+      "package": "com.vybe.go.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#7C3AED",
+        "foregroundImage": "./assets/icon.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}
