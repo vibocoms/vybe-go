@@ -1,9 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { Dimensions, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { LinearGradient } from 'expo-linear-gradient';
-
-const { height, width } = Dimensions.get('window');
 
 export type VideoItem = {
   id: string;
@@ -14,7 +12,7 @@ export type VideoItem = {
   accent: string;
 };
 
-function VideoCard({ item, isActive }: { item: VideoItem; isActive: boolean }) {
+function VideoCard({ item, isActive, pageHeight, pageWidth }: { item: VideoItem; isActive: boolean; pageHeight: number; pageWidth: number }) {
   const player = useVideoPlayer(item.video_url, (p) => { p.loop = true; });
   const [liked, setLiked] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -25,7 +23,7 @@ function VideoCard({ item, isActive }: { item: VideoItem; isActive: boolean }) {
   }, [isActive, muted, player]);
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { height: pageHeight, width: pageWidth }]}>
       <VideoView player={player} style={styles.video} contentFit="cover" nativeControls={false} />
       <LinearGradient colors={['rgba(6,5,15,0.55)', 'transparent', 'rgba(6,5,15,0.92)']} locations={[0, 0.38, 1]} style={StyleSheet.absoluteFill} />
       <View style={styles.topMeta}>
@@ -56,22 +54,25 @@ function VideoCard({ item, isActive }: { item: VideoItem; isActive: boolean }) {
 }
 
 export default function ViboFeed({ videos }: { videos: VideoItem[] }) {
+  const { height, width } = useWindowDimensions();
   const [activeIndex, setActiveIndex] = useState(0);
-  const listRef = useRef<FlatList<VideoItem>>(null);
   const safeVideos = videos.filter((item) => Boolean(item?.id && item?.video_url));
   if (safeVideos.length === 0) {
     return <View style={styles.emptyState}><Text style={styles.emptyTitle}>No vibes yet</Text><Text style={styles.emptyText}>Post your first vibe to start the feed.</Text></View>;
   }
   return (
     <FlatList
-      ref={listRef}
       data={safeVideos}
       pagingEnabled
       snapToInterval={height}
       decelerationRate="fast"
+      disableIntervalMomentum
       showsVerticalScrollIndicator={false}
+      bounces={false}
+      removeClippedSubviews
+      contentContainerStyle={{ minHeight: height }}
       onMomentumScrollEnd={(e) => setActiveIndex(Math.round(e.nativeEvent.contentOffset.y / height))}
-      renderItem={({ item, index }) => <VideoCard item={item} isActive={index === activeIndex} />}
+      renderItem={({ item, index }) => <VideoCard item={item} isActive={index === activeIndex} pageHeight={height} pageWidth={width} />}
       keyExtractor={(item) => item.id}
       getItemLayout={(_, index) => ({ length: height, offset: height * index, index })}
     />
@@ -79,7 +80,7 @@ export default function ViboFeed({ videos }: { videos: VideoItem[] }) {
 }
 
 const styles = StyleSheet.create({
-  card: { height, width, backgroundColor: '#0A0812' },
+  card: { backgroundColor: '#0A0812' },
   video: { ...StyleSheet.absoluteFill },
   topMeta: { position: 'absolute', top: 58, left: 22, right: 22, flexDirection: 'row', alignItems: 'center', gap: 10 },
   liveDot: { width: 7, height: 7, borderRadius: 7, backgroundColor: '#B7F34C' },
