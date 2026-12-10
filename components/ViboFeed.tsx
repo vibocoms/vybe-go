@@ -33,7 +33,7 @@ function VideoCard({ item, isActive, pageHeight, pageWidth }: { item: VideoItem;
       </View>
       <View style={styles.captionBlock}>
         <View style={styles.userRow}>
-          <View style={[styles.avatar, { backgroundColor: item.accent || '#B7F34C' }]}><Text style={styles.avatarText}>{(item.username?.[0] || '?').toUpperCase()}</Text></View>
+          <View style={[styles.avatar, { backgroundColor: item.accent || '#FF6B35' }]}><Text style={styles.avatarText}>{(item.username?.[0] || '?').toUpperCase()}</Text></View>
           <Text style={styles.username}>@{item.username || 'Vybe Go'}</Text>
           <Pressable style={styles.followButton}><Text style={styles.followButtonText}>Follow</Text></Pressable>
         </View>
@@ -80,16 +80,16 @@ export default function ViboFeed({ videos }: { videos: VideoItem[] }) {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#0A0812' },
+  card: { backgroundColor: '#000000' },
   video: { ...StyleSheet.absoluteFill },
   topMeta: { position: 'absolute', top: 58, left: 22, right: 22, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  liveDot: { width: 7, height: 7, borderRadius: 7, backgroundColor: '#B7F34C' },
+  liveDot: { width: 7, height: 7, borderRadius: 7, backgroundColor: '#FF6B35' },
   liveText: { color: '#fff', fontSize: 13, fontWeight: '800', letterSpacing: 1.2 },
   following: { color: 'rgba(255,255,255,0.5)', fontSize: 13, fontWeight: '700', letterSpacing: 1.2, marginLeft: 10 },
   captionBlock: { position: 'absolute', bottom: 102, left: 20, right: 86 },
   userRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
   avatar: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', marginRight: 9 },
-  avatarText: { color: '#15131F', fontSize: 16, fontWeight: '900' },
+  avatarText: { color: '#000000', fontSize: 16, fontWeight: '900' },
   username: { color: '#fff', fontSize: 15, fontWeight: '800' },
   followButton: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.65)', borderRadius: 7, paddingHorizontal: 9, paddingVertical: 4, marginLeft: 10 },
   followButtonText: { color: '#fff', fontSize: 11, fontWeight: '800' },
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
   actionIcon: { color: '#fff', fontSize: 33, lineHeight: 36, textShadowColor: 'rgba(0,0,0,0.3)', textShadowRadius: 5 },
   actionLabel: { color: '#fff', fontSize: 11, fontWeight: '800', marginTop: 1 },
   soundButton: { marginTop: 8 },
-  emptyState: { flex: 1, backgroundColor: '#09080F', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
+  emptyState: { flex: 1, backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
   emptyTitle: { color: '#fff', fontSize: 24, fontWeight: '900' },
   emptyText: { color: 'rgba(255,255,255,0.65)', fontSize: 14, marginTop: 8, textAlign: 'center' },
 });

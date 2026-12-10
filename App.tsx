@@ -44,7 +44,7 @@ function AppContent() {
       try {
         const { data, error } = await client.from('videos').select('*').order('created_at', { ascending: false }).limit(20);
         if (error) throw error;
-        if (mounted) setVideos((data ?? []).filter((item) => typeof item?.video_url === 'string' && item.video_url.trim().length > 0).map((item) => ({ ...item, accent: '#B7F34C' })));
+        if (mounted) setVideos((data ?? []).filter((item) => typeof item?.video_url === 'string' && item.video_url.trim().length > 0).map((item) => ({ ...item, accent: '#FF6B35' })));
       } catch (error) {
         if (mounted) { setFeedError('We could not load the latest vibes. Try again later.'); console.warn('Supabase feed load failed', error); }
       }
@@ -53,11 +53,11 @@ function AppContent() {
     return () => { mounted = false; };
   }, [user]);
 
-  if (authLoading) return <View style={styles.loading}><ActivityIndicator color="#B7F34C" size="large" /><Text style={styles.loadingText}>Loading Vybe Go…</Text></View>;
+  if (authLoading) return <View style={styles.loading}><ActivityIndicator color="#FF6B35" size="large" /><Text style={styles.loadingText}>Loading Vybe Go…</Text></View>;
   if (!user) return <AuthScreen onAuthenticated={() => setScreen('feed')} />;
 
   const onUploaded = (url: string) => {
-    setVideos((current) => [{ id: `local-${Date.now()}`, video_url: url, caption: 'Just posted my vibe ✦', likes: 0, username: 'you', accent: '#B7F34C' }, ...current]);
+    setVideos((current) => [{ id: `local-${Date.now()}`, video_url: url, caption: 'Just posted my vibe ✦', likes: 0, username: 'you', accent: '#FF6B35' }, ...current]);
     setScreen('feed');
   };
   const goTo = (next: Screen) => setScreen(next);
@@ -94,15 +94,15 @@ function NavButton({ label, icon, active, onPress }: { label: string; icon: stri
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#09080F' },
-  loading: { flex: 1, backgroundColor: '#09080F', justifyContent: 'center', alignItems: 'center' },
-  loadingText: { color: '#A7A0B4', marginTop: 12, fontSize: 14 },
+  root: { flex: 1, backgroundColor: '#000000' },
+  loading: { flex: 1, backgroundColor: '#000000', justifyContent: 'center', alignItems: 'center' },
+  loadingText: { color: '#A0A0A0', marginTop: 12, fontSize: 14 },
   content: { ...StyleSheet.absoluteFill },
   overlay: { ...StyleSheet.absoluteFill, zIndex: 50, elevation: 50, justifyContent: 'space-between' },
   feedError: { alignSelf: 'center', marginHorizontal: 24, color: '#FFF', fontSize: 12, textAlign: 'center', zIndex: 60 },
   brandRow: { paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', zIndex: 60 },
-  brandMark: { width: 29, height: 29, borderRadius: 9, backgroundColor: '#B7F34C', alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-8deg' }] },
-  brandMarkText: { color: '#15131F', fontSize: 20, fontWeight: '900', transform: [{ rotate: '8deg' }] },
+  brandMark: { width: 29, height: 29, borderRadius: 9, backgroundColor: '#FF6B35', alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-8deg' }] },
+  brandMarkText: { color: '#000000', fontSize: 20, fontWeight: '900', transform: [{ rotate: '8deg' }] },
   brand: { color: '#FFF', fontSize: 20, fontWeight: '900', letterSpacing: -0.5, marginLeft: 8 },
   search: { marginLeft: 'auto', width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.28)', alignItems: 'center', justifyContent: 'center' },
   searchText: { color: '#FFF', fontSize: 27, lineHeight: 30 },
@@ -111,5 +111,5 @@ const styles = StyleSheet.create({
   navItem: { alignItems: 'center', justifyContent: 'center', gap: 2, minWidth: 70, minHeight: 58, paddingHorizontal: 10 },
   navIcon: { color: 'rgba(255,255,255,0.62)', fontSize: 23, lineHeight: 25 },
   navLabel: { color: 'rgba(255,255,255,0.62)', fontSize: 10, fontWeight: '700' },
-  active: { color: '#B7F34C' },
+  active: { color: '#FF6B35' },
 });

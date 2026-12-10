@@ -74,18 +74,18 @@ export default function AuthScreen({ onAuthenticated }: { onAuthenticated: () =>
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#09080F', paddingHorizontal: 24, justifyContent: 'center' },
-  logo: { width: 62, height: 62, borderRadius: 19, backgroundColor: '#B7F34C', alignItems: 'center', justifyContent: 'center', alignSelf: 'center', transform: [{ rotate: '-8deg' }] },
-  logoText: { color: '#15131F', fontSize: 43, fontWeight: '900', transform: [{ rotate: '8deg' }] },
+  screen: { flex: 1, backgroundColor: '#000000', paddingHorizontal: 24, justifyContent: 'center' },
+  logo: { width: 62, height: 62, borderRadius: 19, backgroundColor: '#FF6B35', alignItems: 'center', justifyContent: 'center', alignSelf: 'center', transform: [{ rotate: '-8deg' }] },
+  logoText: { color: '#000000', fontSize: 43, fontWeight: '900', transform: [{ rotate: '8deg' }] },
   title: { color: '#FFF', fontSize: 32, fontWeight: '900', textAlign: 'center', marginTop: 24 },
-  subtitle: { color: '#A7A0B4', fontSize: 14, textAlign: 'center', marginTop: 8 },
+  subtitle: { color: '#A0A0A0', fontSize: 14, textAlign: 'center', marginTop: 8 },
   form: { marginTop: 28 },
-  input: { height: 54, borderRadius: 14, backgroundColor: '#1B1825', color: '#FFF', paddingHorizontal: 16, marginTop: 12, fontSize: 15 },
+  input: { height: 54, borderRadius: 14, backgroundColor: '#111111', color: '#FFF', paddingHorizontal: 16, marginTop: 12, fontSize: 15 },
   error: { color: '#FF8F8F', fontSize: 13, lineHeight: 19, marginTop: 12 },
-  primary: { height: 54, borderRadius: 14, backgroundColor: '#B7F34C', alignItems: 'center', justifyContent: 'center', marginTop: 18 },
+  primary: { height: 54, borderRadius: 14, backgroundColor: '#FF6B35', alignItems: 'center', justifyContent: 'center', marginTop: 18 },
   disabled: { opacity: 0.55 },
-  primaryText: { color: '#15131F', fontSize: 15, fontWeight: '900' },
+  primaryText: { color: '#000000', fontSize: 15, fontWeight: '900' },
   switch: { alignSelf: 'center', marginTop: 25, padding: 8 },
-  switchText: { color: '#A7A0B4', fontSize: 14 },
-  switchAccent: { color: '#B7F34C', fontWeight: '900' },
+  switchText: { color: '#A0A0A0', fontSize: 14 },
+  switchAccent: { color: '#FF6B35', fontWeight: '900' },
 });

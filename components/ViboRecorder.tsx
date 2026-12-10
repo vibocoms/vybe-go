@@ -42,8 +42,8 @@ export default function ViboRecorder({ onUploaded }: { onUploaded: (url: string)
   };
   return (
     <Pressable onPress={pickVideo} style={styles.button} disabled={uploading}>
-      {uploading ? <ActivityIndicator color="#15131F" /> : <><View style={styles.plus}><Text style={styles.plusText}>+</Text></View><View><Text style={styles.buttonTitle}>Post your vibe</Text><Text style={styles.buttonSub}>Up to 15 seconds</Text></View></>}
+      {uploading ? <ActivityIndicator color="#000000" /> : <><View style={styles.plus}><Text style={styles.plusText}>+</Text></View><View><Text style={styles.buttonTitle}>Post your vibe</Text><Text style={styles.buttonSub}>Up to 15 seconds</Text></View></>}
     </Pressable>
   );
 }
-const styles = StyleSheet.create({ button: { height: 62, borderRadius: 20, backgroundColor: '#B7F34C', paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 11, shadowColor: '#B7F34C', shadowOpacity: 0.3, shadowRadius: 14, shadowOffset: { width: 0, height: 7 }, elevation: 5 }, plus: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#15131F', alignItems: 'center', justifyContent: 'center' }, plusText: { color: '#B7F34C', fontSize: 25, lineHeight: 27, fontWeight: '500' }, buttonTitle: { color: '#15131F', fontSize: 15, fontWeight: '900' }, buttonSub: { color: 'rgba(21,19,31,0.62)', fontSize: 11, fontWeight: '700', marginTop: 1 } });
+const styles = StyleSheet.create({ button: { height: 62, borderRadius: 20, backgroundColor: '#FF6B35', paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 11, shadowColor: '#FF6B35', shadowOpacity: 0.3, shadowRadius: 14, shadowOffset: { width: 0, height: 7 }, elevation: 5 }, plus: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center' }, plusText: { color: '#FF6B35', fontSize: 25, lineHeight: 27, fontWeight: '500' }, buttonTitle: { color: '#000000', fontSize: 15, fontWeight: '900' }, buttonSub: { color: 'rgba(0,0,0,0.62)', fontSize: 11, fontWeight: '700', marginTop: 1 } });
