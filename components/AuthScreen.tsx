@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { supabase } from '../lib/supabase';
 
 type Mode = 'login' | 'signup';
 
-export default function AuthScreen({ onAuthenticated }: { onAuthenticated: () => void }) {
-  const [mode, setMode] = useState<Mode>('login');
+export default function AuthScreen({ onAuthenticated, initialMode = 'login' }: { onAuthenticated: () => void; initialMode?: Mode }) {
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -13,10 +13,11 @@ export default function AuthScreen({ onAuthenticated }: { onAuthenticated: () =>
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => { setMode(initialMode); setError(''); }, [initialMode]);
+
   const submit = async () => {
     setError('');
     const normalizedEmail = email.trim().toLowerCase();
-    if (!supabase) { setError('Authentication is not configured yet.'); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) { setError('Enter a valid email address.'); return; }
     if (password.length < 6) { setError('Password must be at least 6 characters.'); return; }
     if (mode === 'signup') {

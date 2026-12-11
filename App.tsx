@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
 import type { Session, User } from '@supabase/supabase-js';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import ActivityScreen from './components/ActivityScreen';
@@ -11,6 +11,8 @@ import ProfileScreen from './components/ProfileScreen';
 import { supabase } from './lib/supabase';
 
 type Screen = 'feed' | 'discover' | 'activity' | 'profile';
+type GuestAction = 'post' | 'comment' | 'save' | 'follow';
+type AuthMode = 'login' | 'signup';
 
 export default function App() {
   return <SafeAreaProvider><AppContent /></SafeAreaProvider>;
@@ -23,9 +25,11 @@ function AppContent() {
   const [feedError, setFeedError] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [authVisible, setAuthVisible] = useState(false);
+  const [authMode, setAuthMode] = useState<AuthMode>('login');
+  const [guestAction, setGuestAction] = useState<GuestAction | null>(null);
 
   useEffect(() => {
-    if (!supabase) { setAuthLoading(false); return; }
     let mounted = true;
     supabase.auth.getSession().then(({ data }: { data: { session: Session | null } }) => {
       if (mounted) { setUser(data.session?.user ?? null); setAuthLoading(false); }
@@ -38,11 +42,10 @@ function AppContent() {
 
   useEffect(() => {
     let mounted = true;
-    const client = supabase;
-    if (!user || !client) { setVideos([]); return () => { mounted = false; }; }
     const fetchVideos = async () => {
       try {
-        const { data, error } = await client.from('videos').select('*').order('created_at', { ascending: false }).limit(20);
+        setFeedError(null);
+        const { data, error } = await supabase.from('videos').select('*').order('created_at', { ascending: false }).limit(20);
         if (error) throw error;
         if (mounted) setVideos((data ?? []).filter((item) => typeof item?.video_url === 'string' && item.video_url.trim().length > 0).map((item) => ({ ...item, accent: '#FF6B35' })));
       } catch (error) {
@@ -51,32 +54,37 @@ function AppContent() {
     };
     fetchVideos().catch((error) => console.warn('Feed startup failed', error));
     return () => { mounted = false; };
-  }, [user]);
+  }, []);
 
   if (authLoading) return <View style={styles.loading}><ActivityIndicator color="#FF6B35" size="large" /><Text style={styles.loadingText}>Loading Vybe Go…</Text></View>;
-  if (!user) return <AuthScreen onAuthenticated={() => setScreen('feed')} />;
+  if (authVisible) return <AuthScreen initialMode={authMode} onAuthenticated={() => setAuthVisible(false)} />;
 
   const onUploaded = (url: string) => {
-    setVideos((current) => [{ id: `local-${Date.now()}`, video_url: url, caption: 'Just posted my vibe ✦', likes: 0, username: 'you', accent: '#FF6B35' }, ...current]);
+    setVideos((current) => [{ id: `local-${Date.now()}`, video_url: url, caption: 'Just posted my vibe ✦', likes: 0, username: user?.user_metadata?.username || 'you', accent: '#FF6B35' }, ...current]);
     setScreen('feed');
   };
   const goTo = (next: Screen) => setScreen(next);
   const isFeed = screen === 'feed';
   const logout = async () => {
-    if (!supabase) return;
     const { error } = await supabase.auth.signOut();
     if (error) console.warn('Logout failed', error);
+    setScreen('profile');
+  };
+  const openAuth = (mode: AuthMode) => {
+    setGuestAction(null);
+    setAuthMode(mode);
+    setAuthVisible(true);
   };
 
   return (
     <View style={styles.root}>
       <StatusBar barStyle="light-content" />
-      <View style={styles.content}>{screen === 'feed' ? <ViboFeed videos={videos} /> : screen === 'discover' ? <DiscoverScreen videos={videos} onOpenFeed={() => goTo('feed')} /> : screen === 'activity' ? <ActivityScreen onOpenFeed={() => goTo('feed')} /> : <ProfileScreen videos={videos} user={user} onOpenFeed={() => goTo('feed')} onLogout={logout} />}</View>
+      <View style={styles.content}>{screen === 'feed' ? <ViboFeed videos={videos} isAuthenticated={Boolean(user)} onRequireAuth={setGuestAction} /> : screen === 'discover' ? <DiscoverScreen videos={videos} onOpenFeed={() => goTo('feed')} /> : screen === 'activity' ? <ActivityScreen onOpenFeed={() => goTo('feed')} /> : <ProfileScreen videos={videos} user={user} onOpenFeed={() => goTo('feed')} onLogin={() => openAuth('login')} onCreateAccount={() => openAuth('signup')} onLogout={logout} />}</View>
       <View pointerEvents="box-none" style={styles.overlay}>
         {isFeed ? <>
           {feedError ? <Text style={[styles.feedError, { marginTop: insets.top + 12 }]}>{feedError}</Text> : null}
           <View style={[styles.brandRow, { paddingTop: insets.top + 16 }]}><View style={styles.brandMark}><Text style={styles.brandMarkText}>V</Text></View><Text style={styles.brand}>Vybe Go</Text><Pressable accessibilityRole="button" accessibilityLabel="Search" style={styles.search} hitSlop={12} onPress={() => goTo('discover')}><Text style={styles.searchText}>⌕</Text></Pressable></View>
-          <View pointerEvents="auto" style={[styles.feedBottomArea, { bottom: Math.max(insets.bottom, 10) + 86 }]}><ViboRecorder onUploaded={onUploaded} /></View>
+          <View pointerEvents="auto" style={[styles.feedBottomArea, { bottom: Math.max(insets.bottom, 10) + 86 }]}><ViboRecorder isAuthenticated={Boolean(user)} onRequireAuth={() => setGuestAction('post')} onUploaded={onUploaded} /></View>
         </> : null}
         <View pointerEvents="auto" style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
           <NavButton label="Home" icon="⌂" active={screen === 'feed'} onPress={() => goTo('feed')} />
@@ -85,8 +93,14 @@ function AppContent() {
           <NavButton label="Profile" icon="●" active={screen === 'profile'} onPress={() => goTo('profile')} />
         </View>
       </View>
+      <GuestPrompt action={guestAction} onClose={() => setGuestAction(null)} onLogin={() => openAuth('login')} onCreateAccount={() => openAuth('signup')} />
     </View>
   );
+}
+
+function GuestPrompt({ action, onClose, onLogin, onCreateAccount }: { action: GuestAction | null; onClose: () => void; onLogin: () => void; onCreateAccount: () => void }) {
+  const labels: Record<GuestAction, string> = { post: 'post video', comment: 'comment', save: 'save favorites', follow: 'follow creators' };
+  return <Modal transparent animationType="slide" visible={Boolean(action)} onRequestClose={onClose}><View style={styles.modalBackdrop}><View style={styles.guestSheet}><View style={styles.sheetHandle} /><Text style={styles.sheetTitle}>Login to {action ? labels[action] : 'continue'}</Text><Text style={styles.sheetText}>Create an account or log in to use this feature. You can keep watching as a guest.</Text><Pressable style={styles.sheetPrimary} onPress={onLogin}><Text style={styles.sheetPrimaryText}>Login</Text></Pressable><Pressable style={styles.sheetSecondary} onPress={onCreateAccount}><Text style={styles.sheetSecondaryText}>Create Account</Text></Pressable><Pressable style={styles.sheetGuest} onPress={onClose}><Text style={styles.sheetGuestText}>Continue as Guest</Text></Pressable></View></View></Modal>;
 }
 
 function NavButton({ label, icon, active, onPress }: { label: string; icon: string; active: boolean; onPress: () => void }) {
@@ -112,4 +126,15 @@ const styles = StyleSheet.create({
   navIcon: { color: 'rgba(255,255,255,0.62)', fontSize: 23, lineHeight: 25 },
   navLabel: { color: 'rgba(255,255,255,0.62)', fontSize: 10, fontWeight: '700' },
   active: { color: '#FF6B35' },
+  modalBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.62)' },
+  guestSheet: { backgroundColor: '#111111', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 34 },
+  sheetHandle: { alignSelf: 'center', width: 42, height: 4, borderRadius: 2, backgroundColor: '#555', marginBottom: 22 },
+  sheetTitle: { color: '#FFF', fontSize: 23, fontWeight: '900' },
+  sheetText: { color: '#A0A0A0', fontSize: 14, lineHeight: 21, marginTop: 8, marginBottom: 18 },
+  sheetPrimary: { backgroundColor: '#FF6B35', borderRadius: 14, paddingVertical: 14, alignItems: 'center' },
+  sheetPrimaryText: { color: '#000', fontWeight: '900' },
+  sheetSecondary: { borderWidth: 1, borderColor: '#FF2E88', borderRadius: 14, paddingVertical: 14, alignItems: 'center', marginTop: 10 },
+  sheetSecondaryText: { color: '#FF2E88', fontWeight: '900' },
+  sheetGuest: { paddingVertical: 14, alignItems: 'center', marginTop: 4 },
+  sheetGuestText: { color: '#A0A0A0', fontWeight: '800' },
 });

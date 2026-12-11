@@ -4,9 +4,10 @@ import * as ImagePicker from 'expo-image-picker';
 import { Camera } from 'expo-camera';
 import { supabase } from '../lib/supabase';
 
-export default function ViboRecorder({ onUploaded }: { onUploaded: (url: string) => void }) {
+export default function ViboRecorder({ isAuthenticated, onRequireAuth, onUploaded }: { isAuthenticated: boolean; onRequireAuth: () => void; onUploaded: (url: string) => void }) {
   const [uploading, setUploading] = useState(false);
   const pickVideo = async () => {
+    if (!isAuthenticated) { onRequireAuth(); return; }
     try {
       const [libraryPermission, cameraPermission, microphonePermission] = await Promise.all([
         ImagePicker.requestMediaLibraryPermissionsAsync(),
@@ -20,7 +21,6 @@ export default function ViboRecorder({ onUploaded }: { onUploaded: (url: string)
       const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['videos'], allowsEditing: true, videoMaxDuration: 15, quality: 0.5 });
       if (result.canceled || !result.assets?.[0]?.uri) return;
       const uri = result.assets[0].uri;
-      if (!supabase) { onUploaded(uri); Alert.alert('Vibe ready', 'Supabase is not configured, so this demo keeps your selected video local.'); return; }
       setUploading(true);
       const fileName = `vibo_${Date.now()}.mp4`;
       const response = await fetch(uri);

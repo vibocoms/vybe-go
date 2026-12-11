@@ -2,41 +2,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { User } from '@supabase/supabase-js';
 import type { VideoItem } from './ViboFeed';
 
-export default function ProfileScreen({ videos, user, onOpenFeed, onLogout }: { videos: VideoItem[]; user: User; onOpenFeed: () => void; onLogout: () => void }) {
+export default function ProfileScreen({ videos, user, onOpenFeed, onLogin, onCreateAccount, onLogout }: { videos: VideoItem[]; user: User | null; onOpenFeed: () => void; onLogin: () => void; onCreateAccount: () => void; onLogout: () => void }) {
+  if (!user) return <View style={styles.screen}><View style={styles.header}><Text style={styles.title}>Profile</Text><Text style={styles.settings}>⚙</Text></View><View style={styles.guestContent}><View style={styles.guestAvatar}><Text style={styles.guestAvatarText}>V</Text></View><Text style={styles.guestTitle}>Continue as Guest</Text><Text style={styles.guestText}>Watch, search, and like vibes without an account. Log in when you want to post, comment, save, or follow.</Text><Pressable accessibilityRole="button" onPress={onLogin} style={styles.primary}><Text style={styles.primaryText}>Login</Text></Pressable><Pressable accessibilityRole="button" onPress={onCreateAccount} style={styles.secondary}><Text style={styles.secondaryText}>Create Account</Text></Pressable><Pressable accessibilityRole="button" onPress={onOpenFeed} style={styles.guestLink}><Text style={styles.guestLinkText}>Continue as Guest</Text></Pressable></View></View>;
   const username = typeof user.user_metadata?.username === 'string' ? user.user_metadata.username : user.email?.split('@')[0] || 'Vybe user';
-  return (
-    <View style={styles.screen}>
-      <View style={styles.header}><Text style={styles.title}>Profile</Text><Pressable accessibilityRole="button" onPress={() => undefined} hitSlop={12}><Text style={styles.settings}>⚙</Text></Pressable></View>
-      <View style={styles.profileRow}><View style={styles.avatar}><Text style={styles.avatarText}>{username[0]?.toUpperCase() || 'V'}</Text></View><View style={styles.profileCopy}><Text style={styles.name}>{username}</Text><Text style={styles.handle}>{user.email}</Text></View></View>
-      <View style={styles.stats}><View><Text style={styles.statValue}>{videos.length}</Text><Text style={styles.statLabel}>Vibes</Text></View><View><Text style={styles.statValue}>0</Text><Text style={styles.statLabel}>Followers</Text></View><View><Text style={styles.statValue}>0</Text><Text style={styles.statLabel}>Following</Text></View></View>
-      <Pressable accessibilityRole="button" onPress={onLogout} style={styles.logout}><Text style={styles.logoutText}>Log out</Text></Pressable>
-      <View style={styles.divider} />
-      {videos.length === 0 ? <View style={styles.empty}><Text style={styles.emptyTitle}>Your profile is ready</Text><Text style={styles.emptyText}>Post a vibe and it will appear here.</Text><Pressable onPress={onOpenFeed} style={styles.primary}><Text style={styles.primaryText}>Post a vibe</Text></Pressable></View> : <Text style={styles.sectionTitle}>Your vibes</Text>}
-    </View>
-  );
+  return <View style={styles.screen}><View style={styles.header}><Text style={styles.title}>Profile</Text><Pressable accessibilityRole="button" onPress={() => undefined} hitSlop={12}><Text style={styles.settings}>⚙</Text></Pressable></View><View style={styles.profileRow}><View style={styles.avatar}><Text style={styles.avatarText}>{username[0]?.toUpperCase() || 'V'}</Text></View><View style={styles.profileCopy}><Text style={styles.name}>{username}</Text><Text style={styles.handle}>{user.email}</Text></View></View><View style={styles.stats}><View><Text style={styles.statValue}>{videos.length}</Text><Text style={styles.statLabel}>Vibes</Text></View><View><Text style={styles.statValue}>0</Text><Text style={styles.statLabel}>Followers</Text></View><View><Text style={styles.statValue}>0</Text><Text style={styles.statLabel}>Following</Text></View></View><Pressable accessibilityRole="button" onPress={onLogout} style={styles.logout}><Text style={styles.logoutText}>Log out</Text></Pressable><View style={styles.divider} />{videos.length === 0 ? <View style={styles.empty}><Text style={styles.emptyTitle}>Your profile is ready</Text><Text style={styles.emptyText}>Post a vibe and it will appear here.</Text><Pressable onPress={onOpenFeed} style={styles.primary}><Text style={styles.primaryText}>Post a vibe</Text></Pressable></View> : <Text style={styles.sectionTitle}>Your vibes</Text>}</View>;
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#000000', paddingHorizontal: 20, paddingTop: 58 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { color: '#FFF', fontSize: 30, fontWeight: '900' },
-  settings: { color: '#FFF', fontSize: 24 },
-  profileRow: { flexDirection: 'row', alignItems: 'center', marginTop: 28 },
-  avatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: '#FF6B35', alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: '#000000', fontSize: 30, fontWeight: '900' },
-  profileCopy: { marginLeft: 16, flex: 1 },
-  name: { color: '#FFF', fontSize: 20, fontWeight: '900' },
-  handle: { color: '#A0A0A0', fontSize: 14, marginTop: 5 },
-  stats: { flexDirection: 'row', justifyContent: 'space-around', marginTop: 26 },
-  statValue: { color: '#FFF', fontSize: 19, fontWeight: '900', textAlign: 'center' },
-  statLabel: { color: '#A0A0A0', fontSize: 12, marginTop: 4, textAlign: 'center' },
-  logout: { alignSelf: 'center', marginTop: 20, borderWidth: 1, borderColor: '#FF6B7A', borderRadius: 12, paddingHorizontal: 22, paddingVertical: 10 },
-  logoutText: { color: '#FF8F9A', fontSize: 14, fontWeight: '800' },
-  divider: { height: 1, backgroundColor: '#222222', marginTop: 25 },
-  sectionTitle: { color: '#FFF', fontSize: 17, fontWeight: '800', marginTop: 22 },
-  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: 90 },
-  emptyTitle: { color: '#FFF', fontSize: 21, fontWeight: '900' },
-  emptyText: { color: '#A0A0A0', fontSize: 14, marginTop: 8 },
-  primary: { marginTop: 20, borderRadius: 14, backgroundColor: '#FF6B35', paddingHorizontal: 20, paddingVertical: 13 },
-  primaryText: { color: '#000000', fontWeight: '900' },
+const styles = StyleSheet.create({ screen: { flex: 1, backgroundColor: '#000000', paddingHorizontal: 20, paddingTop: 58 }, header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, title: { color: '#FFF', fontSize: 30, fontWeight: '900' }, settings: { color: '#FFF', fontSize: 24 }, guestContent: { alignItems: 'center', paddingTop: 120, paddingHorizontal: 12 }, guestAvatar: { width: 82, height: 82, borderRadius: 41, backgroundColor: '#FF6B35', alignItems: 'center', justifyContent: 'center' }, guestAvatarText: { color: '#000', fontSize: 36, fontWeight: '900' }, guestTitle: { color: '#FFF', fontSize: 24, fontWeight: '900', marginTop: 22 }, guestText: { color: '#A0A0A0', fontSize: 14, lineHeight: 21, textAlign: 'center', marginTop: 10, marginBottom: 24 }, primary: { width: '100%', marginTop: 20, borderRadius: 14, backgroundColor: '#FF6B35', paddingHorizontal: 20, paddingVertical: 14, alignItems: 'center' }, primaryText: { color: '#000000', fontWeight: '900' }, secondary: { width: '100%', marginTop: 10, borderRadius: 14, borderWidth: 1, borderColor: '#FF2E88', paddingHorizontal: 20, paddingVertical: 14, alignItems: 'center' }, secondaryText: { color: '#FF2E88', fontWeight: '900' }, guestLink: { padding: 16 }, guestLinkText: { color: '#A0A0A0', fontWeight: '800' }, profileRow: { flexDirection: 'row', alignItems: 'center', marginTop: 28 }, avatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: '#FF6B35', alignItems: 'center', justifyContent: 'center' }, avatarText: { color: '#000000', fontSize: 30, fontWeight: '900' }, profileCopy: { marginLeft: 16, flex: 1 }, name: { color: '#FFF', fontSize: 20, fontWeight: '900' }, handle: { color: '#A0A0A0', fontSize: 14, marginTop: 5 }, stats: { flexDirection: 'row', justifyContent: 'space-around', marginTop: 26 }, statValue: { color: '#FFF', fontSize: 19, fontWeight: '900', textAlign: 'center' }, statLabel: { color: '#A0A0A0', fontSize: 12, marginTop: 4, textAlign: 'center' }, logout: { alignSelf: 'center', marginTop: 20, borderWidth: 1, borderColor: '#FF6B7A', borderRadius: 12, paddingHorizontal: 22, paddingVertical: 10 }, logoutText: { color: '#FF8F9A', fontSize: 14, fontWeight: '800' }, divider: { height: 1, backgroundColor: '#222222', marginTop: 25 }, sectionTitle: { color: '#FFF', fontSize: 17, fontWeight: '800', marginTop: 22 }, empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: 90 }, emptyTitle: { color: '#FFF', fontSize: 21, fontWeight: '900' }, emptyText: { color: '#A0A0A0', fontSize: 14, marginTop: 8 }
 });
