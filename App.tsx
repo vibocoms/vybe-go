@@ -70,6 +70,9 @@ function AppContent() {
   const logout = async () => {
     const { error } = await supabase.auth.signOut();
     if (error) console.warn('Logout failed', error);
+    setUser(null);
+    setVideos([]);
+    setFeedError(null);
     setScreen('profile');
   };
   const openAuth = (mode: AuthMode) => {
