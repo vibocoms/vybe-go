@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import type { VideoItem } from './ViboFeed';
 
-type ProfileVideo = VideoItem & { created_at?: string };
+type ProfileVideo = VideoItem & { created_at?: string; thumbnail_url?: string | null };
 type ProfileData = { username: string; videos: ProfileVideo[]; followers: number; following: number };
 
 function ProfileVideoTile({ item, onPress }: { item: ProfileVideo; onPress: () => void }) {
   const player = useVideoPlayer(item.video_url, (video) => { video.loop = true; video.muted = true; video.play(); });
-  return <Pressable accessibilityRole="button" accessibilityLabel="Play your vibe" onPress={onPress} style={styles.tile}><VideoView player={player} style={styles.tileVideo} contentFit="cover" nativeControls={false} /><View style={styles.tileShade}><Text style={styles.playIcon}>▶</Text></View></Pressable>;
+  return <Pressable accessibilityRole="button" accessibilityLabel="Play your vibe" onPress={onPress} style={styles.tile}>
+    {item.thumbnail_url ? <Image source={{ uri: item.thumbnail_url }} style={styles.tileVideo} resizeMode="cover" /> : <VideoView player={player} style={styles.tileVideo} contentFit="cover" nativeControls={false} />}
+    <View style={styles.tileShade}><Text style={styles.playIcon}>▶</Text></View>
+  </Pressable>;
 }
 
 function ProfileVideoModal({ item, onClose }: { item: ProfileVideo | null; onClose: () => void }) {
@@ -46,7 +49,7 @@ export default function ProfileScreen({ videos: _feedVideos, user, onOpenFeed, o
           supabase.from('follows').select('following_id', { count: 'exact', head: true }).eq('follower_id', user.id),
         ]);
         if (videosResult.error) throw videosResult.error;
-        if (active) setProfile({ username: userResult.data?.username || profileResult.data?.username || 'Profile', videos: (videosResult.data || []).filter((item) => typeof item?.video_url === 'string').map((item) => ({ ...item, accent: '#FF6B35' })), followers: followersResult.count || 0, following: followingResult.count || 0 });
+        if (active) setProfile({ username: userResult.data?.username || profileResult.data?.username || 'Profile', videos: (videosResult.data || []).filter((item) => typeof item?.video_url === 'string' && item.video_url.trim().length > 0).map((item) => ({ ...item, accent: '#FF6B35' })), followers: followersResult.count || 0, following: followingResult.count || 0 });
         if (userResult.error) console.warn('[profile] public.users query failed', userResult.error);
         if (profileResult.error) console.warn('[profile] profiles query failed', profileResult.error);
         if (followersResult.error) console.warn('[profile] followers count failed', followersResult.error);
