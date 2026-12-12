@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Camera } from 'expo-camera';
+import type { User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 
-export default function ViboRecorder({ isAuthenticated, onRequireAuth, onUploaded }: { isAuthenticated: boolean; onRequireAuth: () => void; onUploaded: (url: string) => void }) {
+export default function ViboRecorder({ user, isAuthenticated, onRequireAuth, onUploaded }: { user: User | null; isAuthenticated: boolean; onRequireAuth: () => void; onUploaded: (url: string) => void }) {
   const [uploading, setUploading] = useState(false);
   const pickVideo = async () => {
     if (!isAuthenticated) { onRequireAuth(); return; }
@@ -30,6 +31,15 @@ export default function ViboRecorder({ isAuthenticated, onRequireAuth, onUploade
       if (error) throw error;
       const { data } = supabase.storage.from('vybego-video').getPublicUrl(fileName);
       if (!data?.publicUrl) throw new Error('Upload completed but no public video URL was returned.');
+      const { data: authData, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      const currentUser = authData.user ?? user;
+      if (!currentUser) throw new Error('Your session expired. Please log in again before posting.');
+      const { error: videoError } = await supabase.from('videos').insert({ user_id: currentUser.id, video_url: data.publicUrl, caption: '' });
+      if (videoError) {
+        await supabase.storage.from('vybego-video').remove([fileName]);
+        throw videoError;
+      }
       onUploaded(data.publicUrl);
       Alert.alert('Uploaded!', 'Your vibe is now in the feed.');
     } catch (e: unknown) {

@@ -32,6 +32,8 @@ export default function AuthScreen({ onAuthenticated, initialMode = 'login' }: {
         const { data, error: signUpError } = await supabase.auth.signUp({ email: normalizedEmail, password, options: { data: { username: normalizedUsername } } });
         if (signUpError) throw signUpError;
         if (!data.user) throw new Error('Account could not be created.');
+        const { error: userRowError } = await supabase.from('users').insert({ id: data.user.id, username: normalizedUsername });
+        if (userRowError) throw userRowError;
         const { error: profileError } = await supabase.from('profiles').insert({ id: data.user.id, username: normalizedUsername, email: normalizedEmail, avatar_url: '', created_at: new Date().toISOString() });
         if (profileError) {
           await supabase.auth.signOut();

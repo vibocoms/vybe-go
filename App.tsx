@@ -84,7 +84,7 @@ function AppContent() {
         {isFeed ? <>
           {feedError ? <Text style={[styles.feedError, { marginTop: insets.top + 12 }]}>{feedError}</Text> : null}
           <View style={[styles.brandRow, { paddingTop: insets.top + 16 }]}><View style={styles.brandMark}><Text style={styles.brandMarkText}>V</Text></View><Text style={styles.brand}>Vybe Go</Text><Pressable accessibilityRole="button" accessibilityLabel="Search" style={styles.search} hitSlop={12} onPress={() => goTo('discover')}><Text style={styles.searchText}>⌕</Text></Pressable></View>
-          <View pointerEvents="auto" style={[styles.feedBottomArea, { bottom: Math.max(insets.bottom, 10) + 86 }]}><ViboRecorder isAuthenticated={Boolean(user)} onRequireAuth={() => setGuestAction('post')} onUploaded={onUploaded} /></View>
+          <View pointerEvents="auto" style={[styles.feedBottomArea, { bottom: Math.max(insets.bottom, 10) + 86 }]}><ViboRecorder user={user} isAuthenticated={Boolean(user)} onRequireAuth={() => setGuestAction('post')} onUploaded={onUploaded} /></View>
         </> : null}
         <View pointerEvents="auto" style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
           <NavButton label="Home" icon="⌂" active={screen === 'feed'} onPress={() => goTo('feed')} />
