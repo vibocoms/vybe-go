@@ -9,6 +9,7 @@ import ViboFeed, { VideoItem } from './components/ViboFeed';
 import ViboRecorder from './components/ViboRecorder';
 import ProfileScreen from './components/ProfileScreen';
 import { supabase } from './lib/supabase';
+import { ensurePublicUser } from './lib/publicUser';
 
 type Screen = 'feed' | 'discover' | 'activity' | 'profile';
 type GuestAction = 'post' | 'comment' | 'save' | 'follow';
@@ -31,7 +32,8 @@ function AppContent() {
 
   useEffect(() => {
     let mounted = true;
-    supabase.auth.getSession().then(({ data }: { data: { session: Session | null } }) => {
+    supabase.auth.getSession().then(async ({ data }: { data: { session: Session | null } }) => {
+      if (data.session?.user) await ensurePublicUser(data.session.user, typeof data.session.user.user_metadata?.username === 'string' ? data.session.user.user_metadata.username : undefined);
       if (mounted) { setUser(data.session?.user ?? null); setAuthLoading(false); }
     }).catch((error) => { console.warn('Session restore failed', error); if (mounted) setAuthLoading(false); });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
