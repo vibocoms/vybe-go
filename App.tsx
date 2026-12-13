@@ -84,7 +84,7 @@ function AppContent() {
   return (
     <View style={styles.root}>
       <StatusBar barStyle="light-content" />
-      <View style={styles.content}>{screen === 'feed' ? <ViboFeed videos={videos} isAuthenticated={Boolean(user)} onRequireAuth={setGuestAction} /> : screen === 'discover' ? <DiscoverScreen videos={videos} onOpenFeed={() => goTo('feed')} /> : screen === 'activity' ? <ActivityScreen onOpenFeed={() => goTo('feed')} /> : <ProfileScreen videos={videos} user={user} onOpenFeed={() => goTo('feed')} onLogin={() => openAuth('login')} onCreateAccount={() => openAuth('signup')} onLogout={logout} />}</View>
+      <View style={styles.content}>{screen === 'feed' ? <ViboFeed videos={videos} isAuthenticated={Boolean(user)} onRequireAuth={setGuestAction} onLogin={() => openAuth('login')} onCreateAccount={() => openAuth('signup')} /> : screen === 'discover' ? <DiscoverScreen videos={videos} onOpenFeed={() => goTo('feed')} /> : screen === 'activity' ? <ActivityScreen onOpenFeed={() => goTo('feed')} /> : <ProfileScreen videos={videos} user={user} onOpenFeed={() => goTo('feed')} onLogin={() => openAuth('login')} onCreateAccount={() => openAuth('signup')} onLogout={logout} />}</View>
       <View pointerEvents="box-none" style={styles.overlay}>
         {isFeed ? <>
           {feedError ? <Text style={[styles.feedError, { marginTop: insets.top + 12 }]}>{feedError}</Text> : null}

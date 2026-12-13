@@ -28,6 +28,8 @@ type Props = {
   visible: boolean;
   onClose: () => void;
   onRequireAuth: () => void;
+  onLogin: () => void;
+  onCreateAccount: () => void;
 };
 
 function formatTime(value: string) {
@@ -42,12 +44,13 @@ function formatTime(value: string) {
   return `${Math.floor(hours / 24)}d`;
 }
 
-export default function CommentsModal({ videoId, visible, onClose, onRequireAuth }: Props) {
+export default function CommentsModal({ videoId, visible, onClose, onRequireAuth, onLogin, onCreateAccount }: Props) {
   const [comments, setComments] = useState<CommentRecord[]>([]);
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const [authPrompt, setAuthPrompt] = useState(false);
 
   const loadComments = useCallback(async () => {
     setLoading(true);
@@ -104,8 +107,7 @@ export default function CommentsModal({ videoId, visible, onClose, onRequireAuth
       const { data: sessionData, error: authError } = await supabase.auth.getUser();
       if (authError) throw authError;
       if (!sessionData.user) {
-        onRequireAuth();
-        onClose();
+        setAuthPrompt(true);
         return;
       }
       const { error: insertError } = await supabase.from('comments').insert({
@@ -132,9 +134,10 @@ export default function CommentsModal({ videoId, visible, onClose, onRequireAuth
             <Text style={styles.title}>Comments</Text>
             <Pressable accessibilityRole="button" accessibilityLabel="Close comments" onPress={onClose} style={styles.close}><Text style={styles.closeText}>×</Text></Pressable>
           </View>
-          {error ? <Text style={styles.error}>{error}</Text> : null}
-          {loading ? <View style={styles.center}><ActivityIndicator color="#FF6B35" /></View> : comments.length === 0 ? <View style={styles.empty}><Text style={styles.emptyText}>No comments yet. Be the first!</Text></View> : <FlatList data={comments} keyExtractor={(item) => item.id} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.list} renderItem={({ item }) => <View style={styles.commentRow}><View style={styles.avatar}>{item.avatar_url ? <Image source={{ uri: item.avatar_url }} style={styles.avatarImage} /> : <Text style={styles.avatarText}>{(item.username?.[0] || '?').toUpperCase()}</Text>}</View><View style={styles.commentBody}><View style={styles.meta}><Text style={styles.username}>{item.username || 'Vybe Go user'}</Text><Text style={styles.time}>{formatTime(item.created_at)}</Text></View><Text style={styles.commentText}>{item.text}</Text></View></View>} />}
-          <View style={styles.composer}><TextInput value={text} onChangeText={setText} placeholder="Add a comment..." placeholderTextColor="#8C879A" style={styles.input} multiline maxLength={500} returnKeyType="send" onSubmitEditing={sendComment} /><Pressable accessibilityRole="button" accessibilityLabel="Send comment" onPress={sendComment} disabled={!text.trim() || sending} style={[styles.send, (!text.trim() || sending) && styles.disabled]}><Text style={styles.sendText}>{sending ? '...' : 'Send'}</Text></Pressable></View>
+          {authPrompt ? <View style={styles.authPrompt}><Text style={styles.authTitle}>Login to comment</Text><Text style={styles.authSubtitle}>Create an account or login to join the conversation</Text><Pressable accessibilityRole="button" onPress={() => { onClose(); onCreateAccount(); }} style={styles.authPrimary}><Text style={styles.authPrimaryText}>Create Account</Text></Pressable><Pressable accessibilityRole="button" onPress={() => { onClose(); onLogin(); }} style={styles.authSecondary}><Text style={styles.authSecondaryText}>Login</Text></Pressable></View> : null}
+          {!authPrompt && error ? <Text style={styles.error}>{error}</Text> : null}
+          {!authPrompt && (loading ? <View style={styles.center}><ActivityIndicator color="#FF6B35" /></View> : comments.length === 0 ? <View style={styles.empty}><Text style={styles.emptyText}>No comments yet. Be the first!</Text></View> : <FlatList data={comments} keyExtractor={(item) => item.id} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.list} renderItem={({ item }) => <View style={styles.commentRow}><View style={styles.avatar}>{item.avatar_url ? <Image source={{ uri: item.avatar_url }} style={styles.avatarImage} /> : <Text style={styles.avatarText}>{(item.username?.[0] || '?').toUpperCase()}</Text>}</View><View style={styles.commentBody}><View style={styles.meta}><Text style={styles.username}>{item.username || 'Vybe Go user'}</Text><Text style={styles.time}>{formatTime(item.created_at)}</Text></View><Text style={styles.commentText}>{item.text}</Text></View></View>} />)}
+          {!authPrompt && <View style={styles.composer}><TextInput value={text} onChangeText={setText} placeholder="Add a comment..." placeholderTextColor="#8C879A" style={styles.input} multiline maxLength={500} returnKeyType="send" onSubmitEditing={sendComment} /><Pressable accessibilityRole="button" accessibilityLabel="Send comment" onPress={sendComment} disabled={!text.trim() || sending} style={[styles.send, (!text.trim() || sending) && styles.disabled]}><Text style={styles.sendText}>{sending ? '...' : 'Send'}</Text></Pressable></View>}
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -167,4 +170,11 @@ const styles = StyleSheet.create({
   send: { minHeight: 44, borderRadius: 14, backgroundColor: '#FF6B35', paddingHorizontal: 15, alignItems: 'center', justifyContent: 'center' },
   sendText: { color: '#000', fontWeight: '900' },
   disabled: { opacity: 0.45 },
+  authPrompt: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
+  authTitle: { color: '#FFF', fontSize: 24, fontWeight: '900', textAlign: 'center' },
+  authSubtitle: { color: '#A0A0A0', fontSize: 14, lineHeight: 20, textAlign: 'center', marginTop: 10, marginBottom: 22 },
+  authPrimary: { width: '100%', borderRadius: 14, backgroundColor: '#FF6B35', paddingVertical: 14, alignItems: 'center' },
+  authPrimaryText: { color: '#000', fontWeight: '900' },
+  authSecondary: { width: '100%', borderRadius: 14, borderWidth: 1, borderColor: '#FF2E88', paddingVertical: 14, alignItems: 'center', marginTop: 10 },
+  authSecondaryText: { color: '#FF2E88', fontWeight: '900' },
 });
