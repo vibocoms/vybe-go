@@ -58,7 +58,7 @@ export default function ProfileScreen({ videos: _feedVideos, user, onOpenFeed, o
         if (followingResult.error) console.warn('[profile] following count failed', followingResult.error);
       } catch (loadError) {
         console.error('[profile] load failed', loadError);
-        if (active) setError(loadError instanceof Error ? loadError.message : 'Could not load your profile.');
+        if (active) setError('Please check your connection and try again');
       } finally { if (active) setLoading(false); }
     };
     loadProfile().catch((loadError) => console.error('[profile] unexpected load failure', loadError));

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { supabase } from '../lib/supabase';
-import { ensurePublicUser, formatSupabaseError } from '../lib/publicUser';
+import { ensurePublicUser } from '../lib/publicUser';
 
 type Mode = 'login' | 'signup';
 
@@ -39,15 +39,15 @@ export default function AuthScreen({ onAuthenticated, initialMode = 'login' }: {
         const { data, error: signUpError } = await supabase.auth.signUp({ email: normalizedEmail, password, options: { data: { username: accountUsername } } });
         if (signUpError) {
           console.error('[signup] auth.signUp failed', signUpError);
-          const raw = formatSupabaseError(signUpError);
-          setError(signUpError.code === 'user_already_exists' || raw.toLowerCase().includes('already registered') || raw.toLowerCase().includes('already been registered') ? 'Email already used, try Login' : raw);
+          const raw = signUpError.message || '';
+          setError(signUpError.code === 'user_already_exists' || raw.toLowerCase().includes('already registered') || raw.toLowerCase().includes('already been registered') ? 'Email already used, try Login' : 'Could not create your account. Please check your connection and try again');
           return;
         }
-        if (!data.user) { setError('Supabase returned no user after signup.'); return; }
+        if (!data.user) { setError('Could not create your account. Please check your connection and try again'); return; }
         const publicUserResult = await ensurePublicUser(data.user, accountUsername);
-        if (!publicUserResult.ok) setWarning(`Account created, but profile setup needs attention:\n${formatSupabaseError(publicUserResult.error)}`);
+        if (!publicUserResult.ok) setWarning('Account created. Your profile will finish setting up when you return online.');
         const { error: profileError } = await supabase.from('profiles').upsert({ id: data.user.id, username: accountUsername, email: normalizedEmail, avatar_url: '', created_at: new Date().toISOString() }, { onConflict: 'id' });
-        if (profileError) { console.warn('[signup] profiles upsert failed', profileError); setWarning((current) => `${current ? `${current}\n` : ''}Optional profile row warning:\n${formatSupabaseError(profileError)}`); }
+        if (profileError) { console.warn('[signup] profiles upsert failed', profileError); setWarning((current) => `${current ? `${current}\n` : ''}Your account was created, but profile setup will finish when you return online.`); }
         if (!data.session) { setError('Account created. Check your email to confirm it, then log in.'); setMode('login'); return; }
         onAuthenticated();
         return;
@@ -55,16 +55,16 @@ export default function AuthScreen({ onAuthenticated, initialMode = 'login' }: {
       const { data, error: loginError } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
       if (loginError) {
         console.error('[login] signInWithPassword failed', loginError);
-        setError(formatSupabaseError(loginError));
+        setError('Couldn\'t log in. Please check your details and try again');
         return;
       }
-      if (!data.user) { setError('Login returned no authenticated user.'); return; }
+      if (!data.user) { setError('Couldn\'t log in. Please check your details and try again'); return; }
       const publicUserResult = await ensurePublicUser(data.user, typeof data.user.user_metadata?.username === 'string' ? data.user.user_metadata.username : undefined);
-      if (!publicUserResult.ok) setWarning(`Logged in, but profile setup needs attention:\n${formatSupabaseError(publicUserResult.error)}`);
+      if (!publicUserResult.ok) setWarning('Logged in. Your profile will finish setting up when you return online.');
       onAuthenticated();
     } catch (err: unknown) {
       console.error(`[${mode}] unexpected error`, err);
-      setError(formatSupabaseError(err));
+      setError(mode === 'login' ? 'Couldn\'t log in. Please check your details and try again' : 'Could not create your account. Please check your connection and try again');
     } finally { setBusy(false); }
   };
 

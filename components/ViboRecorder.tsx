@@ -4,7 +4,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Camera } from 'expo-camera';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
-import { ensurePublicUser, formatSupabaseError } from '../lib/publicUser';
+import { ensurePublicUser } from '../lib/publicUser';
 
 export default function ViboRecorder({ user, isAuthenticated, onRequireAuth, onUploaded }: { user: User | null; isAuthenticated: boolean; onRequireAuth: () => void; onUploaded: (url: string) => void }) {
   const [uploading, setUploading] = useState(false);
@@ -49,7 +49,7 @@ export default function ViboRecorder({ user, isAuthenticated, onRequireAuth, onU
       Alert.alert('Uploaded!', 'Your vibe is now in the feed.');
     } catch (e: unknown) {
       console.error('[upload] failed', e);
-      Alert.alert('Upload failed', formatSupabaseError(e));
+      Alert.alert('Upload failed', 'Please check your connection and try again');
     } finally { setUploading(false); }
   };
   return <Pressable onPress={pickVideo} style={styles.button} disabled={uploading}>{uploading ? <ActivityIndicator color="#000000" /> : <><View style={styles.plus}><Text style={styles.plusText}>+</Text></View><View><Text style={styles.buttonTitle}>Post your vibe</Text><Text style={styles.buttonSub}>Up to 15 seconds</Text></View></>}</Pressable>;

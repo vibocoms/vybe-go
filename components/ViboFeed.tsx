@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
-import { FlatList, Pressable, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { Alert, FlatList, Pressable, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { LinearGradient } from 'expo-linear-gradient';
 import { supabase } from '../lib/supabase';
+import CommentsModal from './CommentsModal';
 
 export type VideoItem = { id: string; video_url: string; caption: string; likes?: number; username?: string; accent?: string };
 export type GuestAction = 'post' | 'comment' | 'save' | 'follow';
@@ -15,6 +16,7 @@ function VideoCard({ item, isActive, pageHeight, pageWidth, isAuthenticated, onR
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [commentsVisible, setCommentsVisible] = useState(false);
 
   useEffect(() => { AsyncStorage.getItem('vybe-go-guest-likes').then((raw) => { if (raw && JSON.parse(raw).includes(item.id)) setLiked(true); }).catch(() => undefined); }, [item.id]);
   useEffect(() => { player.muted = muted; if (isActive) player.play(); else player.pause(); }, [isActive, muted, player]);
@@ -29,18 +31,25 @@ function VideoCard({ item, isActive, pageHeight, pageWidth, isAuthenticated, onR
   };
   const handleComment = async () => {
     const { data, error } = await supabase.auth.getUser();
-    if (error) console.warn('[feed] comment auth check failed', error);
+    if (error) {
+      console.warn('[feed] comment auth check failed', error);
+      Alert.alert('Comments', 'Please check your connection and try again');
+      return;
+    }
     if (!data.user) onRequireAuth('comment');
-    else console.log('[feed] comment opened for authenticated user', item.id);
+    else setCommentsVisible(true);
   };
   const handleShare = async () => {
-    console.log('[feed] share pressed', item.video_url);
+    console.log('[feed] share pressed', item.id);
     try {
-      await Share.share({ title: 'Share this vibe', message: `${item.caption || 'Check out this vibe'}\n${item.video_url}`, url: item.video_url });
+      await Share.share({ title: 'Share this vibe', message: `Check out this vibe on Vybe Go${item.caption ? ` — ${item.caption}` : ''}` });
     } catch (error) {
       console.warn('[feed] share failed', error);
+      Alert.alert('Share', "Couldn't share right now. Please try again");
     }
   };
+  const closeComments = useCallback(() => setCommentsVisible(false), []);
+  const requireCommentsAuth = useCallback(() => onRequireAuth('comment'), [onRequireAuth]);
 
   return <View style={[styles.card, { height: pageHeight, width: pageWidth }]}>
     <VideoView player={player} style={styles.video} contentFit="cover" nativeControls={false} />
@@ -54,6 +63,7 @@ function VideoCard({ item, isActive, pageHeight, pageWidth, isAuthenticated, onR
       <Pressable accessibilityRole="button" accessibilityLabel="Share" onPress={handleShare} style={styles.action}><Text style={styles.actionIcon}>↗</Text><Text style={styles.actionLabel}>Share</Text></Pressable>
       <Pressable onPress={() => setMuted(!muted)} style={[styles.action, styles.soundButton]}><Text style={styles.actionIcon}>{muted ? '⊘' : '◉'}</Text></Pressable>
     </View>
+    <CommentsModal videoId={item.id} visible={commentsVisible} onClose={closeComments} onRequireAuth={requireCommentsAuth} />
   </View>;
 }
 

@@ -51,7 +51,7 @@ function AppContent() {
         if (error) throw error;
         if (mounted) setVideos((data ?? []).filter((item) => typeof item?.video_url === 'string' && item.video_url.trim().length > 0).map((item) => ({ ...item, accent: '#FF6B35' })));
       } catch (error) {
-        if (mounted) { setFeedError('We could not load the latest vibes. Try again later.'); console.warn('Supabase feed load failed', error); }
+        if (mounted) { setFeedError('Please check your connection and try again'); console.warn('Supabase feed load failed', error); }
       }
     };
     fetchVideos().catch((error) => console.warn('Feed startup failed', error));
