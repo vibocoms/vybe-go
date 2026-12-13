@@ -42,7 +42,9 @@ function VideoCard({ item, isActive, pageHeight, pageWidth, isAuthenticated, onR
   const handleShare = async () => {
     console.log('[feed] share pressed', item.id);
     try {
-      await Share.share({ title: 'Share this vibe', message: `Check out this vibe on Vybe Go${item.caption ? ` — ${item.caption}` : ''}` });
+      const cleanLink = `https://vybe-go.app/vibe/${item.id}`;
+      const message = item.caption ? `Check out this vibe on Vybe Go\n${item.caption}\n${cleanLink}` : `Check out this vibe on Vybe Go\n${cleanLink}`;
+      await Share.share({ title: 'Share this vibe', message });
     } catch (error) {
       console.warn('[feed] share failed', error);
       Alert.alert('Share', "Couldn't share right now. Please try again");

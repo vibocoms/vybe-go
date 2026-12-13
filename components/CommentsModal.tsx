@@ -81,7 +81,7 @@ export default function CommentsModal({ videoId, visible, onClose, onRequireAuth
       }
       setComments(rows.map((row) => ({ ...row, ...usersById[row.user_id] })));
     } catch (loadError) {
-      console.error('[comments] load failed', loadError);
+      console.log('COMMENT LOAD ERROR', loadError);
       setError("Couldn't load comments. Please check your connection and try again");
     } finally {
       setLoading(false);
@@ -117,7 +117,7 @@ export default function CommentsModal({ videoId, visible, onClose, onRequireAuth
       setText('');
       await loadComments();
     } catch (sendError) {
-      console.error('[comments] send failed', sendError);
+      console.log('COMMENT INSERT ERROR', sendError);
       setError("Couldn't post comment. Please check your connection and try again");
     } finally {
       setSending(false);
