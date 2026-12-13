@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { FlatList, Pressable, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { LinearGradient } from 'expo-linear-gradient';
+import { supabase } from '../lib/supabase';
 
 export type VideoItem = { id: string; video_url: string; caption: string; likes?: number; username?: string; accent?: string };
 export type GuestAction = 'post' | 'comment' | 'save' | 'follow';
@@ -26,6 +27,20 @@ function VideoCard({ item, isActive, pageHeight, pageWidth, isAuthenticated, onR
       return AsyncStorage.setItem('vybe-go-guest-likes', JSON.stringify(nextIds));
     }).catch(() => undefined);
   };
+  const handleComment = async () => {
+    const { data, error } = await supabase.auth.getUser();
+    if (error) console.warn('[feed] comment auth check failed', error);
+    if (!data.user) onRequireAuth('comment');
+    else console.log('[feed] comment opened for authenticated user', item.id);
+  };
+  const handleShare = async () => {
+    console.log('[feed] share pressed', item.video_url);
+    try {
+      await Share.share({ title: 'Share this vibe', message: `${item.caption || 'Check out this vibe'}\n${item.video_url}`, url: item.video_url });
+    } catch (error) {
+      console.warn('[feed] share failed', error);
+    }
+  };
 
   return <View style={[styles.card, { height: pageHeight, width: pageWidth }]}>
     <VideoView player={player} style={styles.video} contentFit="cover" nativeControls={false} />
@@ -34,9 +49,9 @@ function VideoCard({ item, isActive, pageHeight, pageWidth, isAuthenticated, onR
     <View style={styles.captionBlock}><View style={styles.userRow}><View style={[styles.avatar, { backgroundColor: item.accent || '#FF6B35' }]}><Text style={styles.avatarText}>{(item.username?.[0] || '?').toUpperCase()}</Text></View><Text style={styles.username}>@{item.username || 'Vybe Go'}</Text><Pressable onPress={() => { if (!isAuthenticated) onRequireAuth('follow'); }} style={styles.followButton}><Text style={styles.followButtonText}>Follow</Text></Pressable></View><Text style={styles.caption}>{item.caption || 'Share the moment.'}</Text><Text style={styles.sound}>♫ Original sound · Vybe Go</Text></View>
     <View style={styles.actions}>
       <Pressable onPress={toggleLike} style={styles.action}><Text style={[styles.actionIcon, liked && styles.liked]}>{liked ? '♥' : '♡'}</Text><Text style={styles.actionLabel}>{(item.likes || 0) + (liked ? 1 : 0)}</Text></Pressable>
-      <Pressable onPress={() => onRequireAuth('comment')} style={styles.action}><Text style={styles.actionIcon}>◌</Text><Text style={styles.actionLabel}>Comment</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Comment" onPress={handleComment} style={styles.action}><Text style={styles.actionIcon}>◌</Text><Text style={styles.actionLabel}>Comment</Text></Pressable>
       <Pressable onPress={() => { if (!isAuthenticated) { onRequireAuth('save'); return; } setSaved(!saved); }} style={styles.action}><Text style={[styles.actionIcon, saved && styles.saved]}>{saved ? '★' : '☆'}</Text><Text style={styles.actionLabel}>Save</Text></Pressable>
-      <Pressable style={styles.action}><Text style={styles.actionIcon}>↗</Text><Text style={styles.actionLabel}>Share</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Share" onPress={handleShare} style={styles.action}><Text style={styles.actionIcon}>↗</Text><Text style={styles.actionLabel}>Share</Text></Pressable>
       <Pressable onPress={() => setMuted(!muted)} style={[styles.action, styles.soundButton]}><Text style={styles.actionIcon}>{muted ? '⊘' : '◉'}</Text></Pressable>
     </View>
   </View>;
